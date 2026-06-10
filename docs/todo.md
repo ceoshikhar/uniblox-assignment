@@ -20,12 +20,12 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 
 ## T1 — Foundations
 
-- [ ] Init shadcn (**base** registry, not radix).
-- [ ] Set up Vitest + a sample passing test.
-- [ ] Domain types: `Product`, `CartItem`, `Cart`, `Order`, `Coupon`.
-- [ ] `money` util (cents ↔ display) + tests.
-- [ ] In-memory store singleton (`lib/store`) — the single source of truth.
-- [ ] Config constants: `NTH_ORDER = 3`, `DISCOUNT_PERCENT = 10`, `COUPON_TTL_MS = 60_000`.
+- [x] Set up Vitest + a sample passing test (`lib/money.test.ts`).
+- [x] Domain types: `Product`, `CartItem`, `Cart`, `Order`, `Coupon` (`lib/types.ts`).
+- [x] `money` util (cents ↔ display) + tests (`lib/money.ts`).
+- [x] In-memory store singleton (`lib/store.ts`) — the single source of truth.
+- [x] Config constants: `NTH_ORDER = 3`, `DISCOUNT_PERCENT = 10`, `COUPON_TTL_MS = 60_000` (`lib/config.ts`).
+- [ ] ~~Init shadcn~~ → moved to **T2** (first time we render UI).
 
 **Decisions to capture:** money as integer cents; in-memory singleton + its
 single-process caveat; Vitest; logic decoupled from Next for testability.
