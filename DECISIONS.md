@@ -43,3 +43,24 @@ Integers are exact and need no decimal library. Rounding lives in one place —
 `percentOff`, to the nearest cent — pinned by a test (10% of 999¢ = 100¢).
 
 ---
+
+## Decision 3: Server-rendered cart; client refreshes instead of holding state
+
+**Context:** The cart is shown in several places (header badge, /cart) and
+mutated from the browser. Where should cart state live?
+
+**Options Considered:**
+
+- Option A: A client-side cart store (Context/Redux/localStorage) as the UI's
+  source of truth, synced to the server.
+- Option B: The server store is the only source of truth; the browser holds no
+  cart state and re-reads it after each change.
+
+**Choice:** Option B — mutations call the API, then `router.refresh()` re-renders
+the Server Components from the updated store.
+
+**Why:** One source of truth, so the UI can't drift from the server. No client
+cache to invalidate; the header badge and /cart update from the same read. Cost
+is a server round-trip per change, which is negligible here and buys correctness.
+
+---
