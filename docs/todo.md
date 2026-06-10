@@ -11,7 +11,7 @@ Conventions:
 - Money is stored as **integer cents** everywhere. Never floats.
 - Core business logic lives in `lib/` (framework-agnostic, unit-tested). Route
   handlers in `app/api/**` stay thin and just call into `lib/`.
-- Before writing any Next.js route-handler code, read the bundled docs in
+- Before writing any Next.js route-handler / middleware code, read the bundled docs in
   `node_modules/next/dist/docs/` — this Next.js has breaking changes (see AGENTS.md).
 
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done
@@ -24,7 +24,8 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 - [x] Domain types: `Product`, `CartItem`, `Cart`, `Order`, `Coupon` (`lib/types.ts`).
 - [x] `money` util (cents ↔ display) + tests (`lib/money.ts`).
 - [x] In-memory store singleton (`lib/store.ts`) — the single source of truth.
-- [x] Config constants: `NTH_ORDER = 3`, `DISCOUNT_PERCENT = 10`, `COUPON_TTL_MS = 60_000` (`lib/config.ts`).
+- [x] Config constants (`lib/config.ts`). Values retuned in T4/T5 (`NTH_ORDER = 2`,
+      coupon TTL becomes a validity window).
 - [ ] ~~Init shadcn~~ → moved to **T2** (first time we render UI).
 
 **Decisions to capture:** money as integer cents; in-memory singleton + its
@@ -42,7 +43,7 @@ single-process caveat; Vitest; logic decoupled from Next for testability.
 ## T3 — Cart
 
 - [x] `cartId` cookie established on first cart interaction (`POST`, not `GET`).
-      (`lib/session.ts`)
+      (`lib/session.ts`) — **superseded in T4** by a first-visit `userId`.
 - [x] `POST /api/cart/items` — add product with qty (**clamp 1–10**), merges into
       existing line.
 - [x] `GET /api/cart` — current cart + computed subtotal.
@@ -57,72 +58,77 @@ single-process caveat; Vitest; logic decoupled from Next for testability.
 **Decisions to capture:** cart identity via cookie (name comes later at checkout);
 qty cap = 10.
 
-## T4 — Checkout (start + summary)
+## T4 — Identity + Checkout
 
-- [ ] `POST /api/checkout` (start) — requires `cartId` + **customer name**; returns an
-      order summary (line items, subtotal). Rejects empty cart.
-- [ ] Checkout UI — price summary + name input.
-- [ ] Tests: empty cart rejected, subtotal math.
+- [ ] `userId` cookie minted on **first visit** (before any cart interaction), backed
+      by a server-side **session** store. Rekey the cart by `userId` and drop the
+      `cartId` cookie; orders and coupons key off `userId` too. (Read the Next.js
+      middleware docs first — minting a cookie on a GET needs middleware.)
+- [ ] `POST /api/checkout` — place order: require a non-empty cart + **customer name**,
+      snapshot line items + prices, append the order, **increment the global order
+      count**, clear the cart. One synchronous, **await-free** critical section around
+      `count++` and order append (the foundation for discount eligibility). No discount
+      yet.
+- [ ] Checkout UI — order summary + name input → **Place order** → "Thank you for
+      shopping with us." + Continue shopping.
+- [ ] Tests: empty cart rejected; order/subtotal math; order recorded; count increments
+      only on a successful order.
 
-**Decisions to capture:** two-phase checkout (start → confirm); name captured at
-checkout as lightweight identity.
+**Decisions to capture:** identity via first-visit `userId` cookie + server session
+(no auth); commit-time atomicity.
 
-## T5 — Discount unlock (coupon generation)
+## T5 — Discount system (earn + redeem)
 
-- [ ] Eligibility: `(completedOrders + 1) % NTH_ORDER === 0` **and** no active coupon.
-- [ ] `POST /api/discount-code` (admin API #1) — **mint-if-eligible**, single active
-      coupon, bound to `cartId`, **60s TTL**. Synchronous critical section.
-- [ ] Checkout UI: when eligible show "🎉 You've unlocked a secret discount —
-      **[Reveal code]**". On click → mint → show code **XYZ** + 60s countdown.
-- [ ] Lazy expiry: expired/held coupons are reclaimed so the next eligible customer
-      can mint. When the holder's coupon expires: if the slot is still free (nobody
-      else minted) they can mint a fresh one; if another `cartId` has since taken the
-      slot they see **"Your discount expired."**
-- [ ] Tests: eligibility math; single-active guard (no double mint); TTL reclaim;
-      expired-then-remint-if-free vs. expired-and-slot-taken; not-eligible rejected.
+- [ ] Config: `NTH_ORDER = 2` (keeps the demo to 3 orders), `DISCOUNT_PERCENT = 10`,
+      coupon **validity window** (e.g. 72h) — `COUPON_TTL_MS` repurposed from a
+      slot-liveness timer to a plain expiry.
+- [ ] Discount **service** — `rewardCouponIfEligible(userId, newOrderCount)`: mint iff
+      `newOrderCount % NTH_ORDER === 0`; coupon = code + percent + `expiresAt`, **bound
+      to `userId`**, appended to `coupons[]`. No single active slot — coupons
+      accumulate. Invoked **in-process** by checkout inside the commit critical section.
+- [ ] `POST /api/discount-code` (admin API #1) — exposes the same generator as an HTTP
+      surface (idempotent for the current eligible milestone).
+- [ ] Redeem at checkout — `POST /api/checkout` accepts optional `discountCode`:
+      validate **exists / owned by this `userId` / unused / unexpired**, apply % to the
+      subtotal, mark the coupon used. Reject with a clear reason otherwise.
+- [ ] UI — held coupon shown as a **banner at the top of every page** ("🎉 10% off your
+      next order — `CODE`"); checkout gets a discount-code input + **Apply** (client
+      preview) and Place order applies it authoritatively.
+- [ ] Tests: every nth commit mints (others don't); owner-mismatch / used / expired /
+      unknown rejected; discount math; revenue recorded **net** of discount.
 
-**Decisions to capture:** the race vs. abandonment analysis (atomic-by-runtime +
-TTL-for-liveness; DB lock in prod); "admin" = privileged actor, not auth-gated in the
-demo; reveal-on-click so we only reserve the slot for intentful customers; coupon
-bound to `cartId`.
+**Decisions to capture:** earn-for-later (Swiggy) model; eligibility at commit + no
+single slot (race/starvation analysis); coupon bound to earner + validation;
+discount generation as a service exposed via the admin endpoint; named operations are
+real HTTP endpoints while internal calls stay in-process.
 
-## T6 — Confirm checkout (apply coupon + place order)
-
-- [ ] `POST /api/checkout/confirm` — validate coupon (exists, unexpired, unused,
-      matches this cart), apply **x%** to subtotal, finalize order, **increment order
-      count**, mark coupon used, clear cart.
-- [ ] Success UI: "Thank you for shopping with us." + **Continue shopping** → `/`.
-- [ ] Tests: discount applied correctly; expired/used/invalid/wrong-cart coupon
-      rejected; order count increments **only** on success; revenue recorded net of
-      discount.
-
-**Decisions to capture:** discount applies to whole-order subtotal; order count
-increments on successful payment only.
-
-## T7 — Admin stats + dashboard
+## T6 — Admin stats + dashboard
 
 - [ ] `GET /api/admin/stats` (admin API #2) — items purchased, total revenue, all
       discount codes, total discount given. Plus order history.
-- [ ] `/admin` UI — live dashboard (polling refresh).
+- [ ] `/admin` UI — dashboard (polling refresh).
 - [ ] Tests: stats aggregation correctness.
 
 **Decisions to capture:** "live" via polling (SSE noted as future); admin endpoints
 unauthenticated in the demo (one line on how we'd gate them in prod).
 
-## T8 — Polish & docs
+## T7 — Polish & docs
 
-- [ ] `README.md` — setup, run, test, API reference, demo walkthrough.
+- [ ] `README.md` — setup, run, test, API reference, demo walkthrough (the 3-order
+      discount demo: order 1 earns nothing → order 2 earns a code → order 3 redeems it).
 - [ ] `DECISIONS.md` — ensure ≥5 decisions, well-formed.
-- [ ] Consistent API error shape + status codes; code comments on the non-obvious
-      bits (eligibility, coupon lifecycle).
+- [ ] Consistent API error shape + status codes; comments on the non-obvious bits
+      (eligibility, coupon lifecycle, the await-free critical section).
 - [ ] Final pass / cleanup.
 
 ---
 
 ## Parking lot (out of scope, mention in DECISIONS if useful)
 
-- Real auth for admin endpoints.
-- Persistent DB (in-memory is per the assignment).
+- Real auth (we use opaque `userId` cookies + server sessions instead).
+- Persistent DB (in-memory is per the assignment); a real DB would use a transaction /
+  row lock where we rely on the single-threaded, await-free critical section.
 - Product/inventory management, stock levels.
 - SSE/websockets for the live dashboard.
-- Per-user discount counters (we use a global store-wide counter).
+- Eligibility uses a **global** order count; the coupon is then bound to the user who
+  placed that nth order (no per-user order counters).
