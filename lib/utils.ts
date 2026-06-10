@@ -9,5 +9,5 @@ import { twMerge } from "tailwind-merge";
  * This is the standard shadcn/ui helper used by every UI component.
  */
 export function cn(...inputs: ClassValue[]): string {
-  return twMerge(clsx(inputs));
+    return twMerge(clsx(inputs));
 }

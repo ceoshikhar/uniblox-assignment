@@ -10,14 +10,17 @@ import type { Coupon } from "@/lib/types";
  */
 
 export type RewardResult =
-  | { ok: true; coupon: Coupon; fresh: boolean }
-  | { ok: false };
+    | { ok: true; coupon: Coupon; fresh: boolean }
+    | { ok: false };
 
 /** The user's current redeemable coupon (unused + unexpired), if any. */
-export function getActiveCoupon(userId: string, now: number): Coupon | undefined {
-  return store.coupons.find(
-    (coupon) => coupon.userId === userId && isCouponActive(coupon, now),
-  );
+export function getActiveCoupon(
+    userId: string,
+    now: number,
+): Coupon | undefined {
+    return store.coupons.find(
+        (coupon) => coupon.userId === userId && isCouponActive(coupon, now),
+    );
 }
 
 /**
@@ -26,16 +29,16 @@ export function getActiveCoupon(userId: string, now: number): Coupon | undefined
  * server re-validates authoritatively at place time via `validateCoupon`).
  */
 export function getUnusedCoupon(userId: string): Coupon | undefined {
-  for (let i = store.coupons.length - 1; i >= 0; i--) {
-    const coupon = store.coupons[i];
-    if (coupon.userId === userId && coupon.usedAt === null) return coupon;
-  }
-  return undefined;
+    for (let i = store.coupons.length - 1; i >= 0; i--) {
+        const coupon = store.coupons[i];
+        if (coupon.userId === userId && coupon.usedAt === null) return coupon;
+    }
+    return undefined;
 }
 
 export type CouponValidation =
-  | { ok: true; coupon: Coupon }
-  | { ok: false; reason: "unknown" | "not_yours" | "used" | "expired" };
+    | { ok: true; coupon: Coupon }
+    | { ok: false; reason: "unknown" | "not_yours" | "used" | "expired" };
 
 /**
  * Validate a code a shopper is trying to redeem — the authoritative check the
@@ -43,16 +46,16 @@ export type CouponValidation =
  * exists, belongs to *this* user, hasn't been used, and hasn't expired.
  */
 export function validateCoupon(
-  userId: string,
-  code: string,
-  now: number,
+    userId: string,
+    code: string,
+    now: number,
 ): CouponValidation {
-  const coupon = store.coupons.find((c) => c.code === code);
-  if (!coupon) return { ok: false, reason: "unknown" };
-  if (coupon.userId !== userId) return { ok: false, reason: "not_yours" };
-  if (coupon.usedAt !== null) return { ok: false, reason: "used" };
-  if (coupon.expiresAt <= now) return { ok: false, reason: "expired" };
-  return { ok: true, coupon };
+    const coupon = store.coupons.find((c) => c.code === code);
+    if (!coupon) return { ok: false, reason: "unknown" };
+    if (coupon.userId !== userId) return { ok: false, reason: "not_yours" };
+    if (coupon.usedAt !== null) return { ok: false, reason: "used" };
+    if (coupon.expiresAt <= now) return { ok: false, reason: "expired" };
+    return { ok: true, coupon };
 }
 
 /**
@@ -63,20 +66,20 @@ export function validateCoupon(
  * same milestone. `now` is passed in so the coupon shares the order's clock.
  */
 export function rewardCouponIfEligible(
-  userId: string,
-  orderCount: number,
-  now: number,
+    userId: string,
+    orderCount: number,
+    now: number,
 ): RewardResult {
-  if (!isRewardOrder(orderCount)) {
-    return { ok: false };
-  }
+    if (!isRewardOrder(orderCount)) {
+        return { ok: false };
+    }
 
-  const existing = getActiveCoupon(userId, now);
-  if (existing) {
-    return { ok: true, coupon: existing, fresh: false };
-  }
+    const existing = getActiveCoupon(userId, now);
+    if (existing) {
+        return { ok: true, coupon: existing, fresh: false };
+    }
 
-  const coupon = createCoupon(userId, now);
-  store.coupons.push(coupon);
-  return { ok: true, coupon, fresh: true };
+    const coupon = createCoupon(userId, now);
+    store.coupons.push(coupon);
+    return { ok: true, coupon, fresh: true };
 }

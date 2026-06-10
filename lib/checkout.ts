@@ -13,17 +13,17 @@ import type { Cart, Order, OrderItem, Product } from "@/lib/types";
 
 /** Everything about the order that isn't derivable from the cart + catalogue. */
 export interface PlaceOrderInput {
-  customerName: string;
-  userId: string;
-  orderId: string;
-  now: number;
-  /** A pre-validated coupon to apply, or null/omitted for full price. */
-  discount?: { code: string; percent: number } | null;
+    customerName: string;
+    userId: string;
+    orderId: string;
+    now: number;
+    /** A pre-validated coupon to apply, or null/omitted for full price. */
+    discount?: { code: string; percent: number } | null;
 }
 
 export type PlaceOrderResult =
-  | { ok: true; order: Order }
-  | { ok: false; error: "empty_cart" | "invalid_name" };
+    | { ok: true; order: Order }
+    | { ok: false; error: "empty_cart" | "invalid_name" };
 
 /**
  * Build the order for `cart`. `orderId` and `now` are injected (not generated
@@ -37,43 +37,43 @@ export type PlaceOrderResult =
  *    nearest cent by `percentOff`); `totalCents = subtotalCents - discountCents`.
  */
 export function placeOrder(
-  cart: Cart,
-  products: readonly Product[],
-  input: PlaceOrderInput,
+    cart: Cart,
+    products: readonly Product[],
+    input: PlaceOrderInput,
 ): PlaceOrderResult {
-  const view = buildCartView(cart, products);
-  if (view.items.length === 0) {
-    return { ok: false, error: "empty_cart" };
-  }
+    const view = buildCartView(cart, products);
+    if (view.items.length === 0) {
+        return { ok: false, error: "empty_cart" };
+    }
 
-  const name = input.customerName.trim();
-  if (name.length === 0) {
-    return { ok: false, error: "invalid_name" };
-  }
+    const name = input.customerName.trim();
+    if (name.length === 0) {
+        return { ok: false, error: "invalid_name" };
+    }
 
-  const items: OrderItem[] = view.items.map((line) => ({
-    productId: line.productId,
-    name: line.name,
-    quantity: line.quantity,
-    unitPriceCents: line.unitPriceCents,
-  }));
+    const items: OrderItem[] = view.items.map((line) => ({
+        productId: line.productId,
+        name: line.name,
+        quantity: line.quantity,
+        unitPriceCents: line.unitPriceCents,
+    }));
 
-  const subtotalCents = view.subtotalCents;
-  const discountCents = input.discount
-    ? percentOff(subtotalCents, input.discount.percent)
-    : 0;
+    const subtotalCents = view.subtotalCents;
+    const discountCents = input.discount
+        ? percentOff(subtotalCents, input.discount.percent)
+        : 0;
 
-  const order: Order = {
-    id: input.orderId,
-    userId: input.userId,
-    customerName: name,
-    items,
-    subtotalCents,
-    discountCents,
-    totalCents: subtotalCents - discountCents,
-    couponCode: input.discount?.code ?? null,
-    createdAt: input.now,
-  };
+    const order: Order = {
+        id: input.orderId,
+        userId: input.userId,
+        customerName: name,
+        items,
+        subtotalCents,
+        discountCents,
+        totalCents: subtotalCents - discountCents,
+        couponCode: input.discount?.code ?? null,
+        createdAt: input.now,
+    };
 
-  return { ok: true, order };
+    return { ok: true, order };
 }

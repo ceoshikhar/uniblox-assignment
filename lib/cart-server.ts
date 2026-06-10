@@ -16,16 +16,16 @@ import { store } from "@/lib/store";
  * (id `""`). It is implicitly server-only — it imports `next/headers`.
  */
 export async function loadCurrentCartView(): Promise<CartView> {
-  const userId = await getUserId();
-  if (!userId) return { id: "", items: [], subtotalCents: 0 };
+    const userId = await getUserId();
+    if (!userId) return { id: "", items: [], subtotalCents: 0 };
 
-  const cart = store.carts.get(userId) ?? { id: userId, items: [] };
-  const products = await getProducts();
-  return buildCartView(cart, products);
+    const cart = store.carts.get(userId) ?? { id: userId, items: [] };
+    const products = await getProducts();
+    return buildCartView(cart, products);
 }
 
 /** Total number of items in the current cart (sum of line quantities). */
 export async function getCartCount(): Promise<number> {
-  const view = await loadCurrentCartView();
-  return view.items.reduce((sum, item) => sum + item.quantity, 0);
+    const view = await loadCurrentCartView();
+    return view.items.reduce((sum, item) => sum + item.quantity, 0);
 }

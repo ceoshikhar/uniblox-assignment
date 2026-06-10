@@ -15,22 +15,22 @@ import { useRouter } from "next/navigation";
  *    client-side cart store: the server re-renders the page and header badge.
  */
 export function useRefreshAction() {
-  const router = useRouter();
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+    const router = useRouter();
+    const [pending, setPending] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
-  async function run(action: () => Promise<unknown>) {
-    setPending(true);
-    setError(null);
-    try {
-      await action();
-      router.refresh();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong.");
-    } finally {
-      setPending(false);
+    async function run(action: () => Promise<unknown>) {
+        setPending(true);
+        setError(null);
+        try {
+            await action();
+            router.refresh();
+        } catch (e) {
+            setError(e instanceof Error ? e.message : "Something went wrong.");
+        } finally {
+            setPending(false);
+        }
     }
-  }
 
-  return { pending, error, run };
+    return { pending, error, run };
 }

@@ -16,28 +16,32 @@ import type { Coupon } from "@/lib/types";
  * passes the count *after* the order is recorded.
  */
 export function isRewardOrder(orderCount: number): boolean {
-  return orderCount > 0 && orderCount % NTH_ORDER === 0;
+    return orderCount > 0 && orderCount % NTH_ORDER === 0;
 }
 
 /** Mint a fresh coupon for `userId`, valid for `COUPON_TTL_MS` from `now`. */
 export function createCoupon(userId: string, now: number): Coupon {
-  return {
-    code: generateCode(),
-    percent: DISCOUNT_PERCENT,
-    userId,
-    createdAt: now,
-    expiresAt: now + COUPON_TTL_MS,
-    usedAt: null,
-  };
+    return {
+        code: generateCode(),
+        percent: DISCOUNT_PERCENT,
+        userId,
+        createdAt: now,
+        expiresAt: now + COUPON_TTL_MS,
+        usedAt: null,
+    };
 }
 
 /** A coupon is redeemable iff it hasn't been used and hasn't expired yet. */
 export function isCouponActive(coupon: Coupon, now: number): boolean {
-  return coupon.usedAt === null && coupon.expiresAt > now;
+    return coupon.usedAt === null && coupon.expiresAt > now;
 }
 
 /** A short, human-readable code, e.g. `SAVE10-3F9A2C`. */
 function generateCode(): string {
-  const suffix = crypto.randomUUID().replace(/-/g, "").slice(0, 6).toUpperCase();
-  return `SAVE${DISCOUNT_PERCENT}-${suffix}`;
+    const suffix = crypto
+        .randomUUID()
+        .replace(/-/g, "")
+        .slice(0, 6)
+        .toUpperCase();
+    return `SAVE${DISCOUNT_PERCENT}-${suffix}`;
 }

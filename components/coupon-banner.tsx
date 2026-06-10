@@ -11,17 +11,18 @@ import { getUserId } from "@/lib/session";
  * appears as soon as the shopper navigates after earning a code.
  */
 export async function CouponBanner() {
-  const userId = await getUserId();
-  if (!userId) return null;
+    const userId = await getUserId();
+    if (!userId) return null;
 
-  const coupon = getActiveCoupon(userId, await getNow());
-  if (!coupon) return null;
+    const coupon = getActiveCoupon(userId, await getNow());
+    if (!coupon) return null;
 
-  return (
-    <div className="bg-emerald-600 px-6 py-2 text-center text-sm text-white">
-      🎉 You&apos;ve got <strong>{coupon.percent}% off</strong> your next order —
-      use code{" "}
-      <code className="font-mono font-semibold">{coupon.code}</code> at checkout.
-    </div>
-  );
+    return (
+        <div className="bg-emerald-600 px-6 py-2 text-center text-sm text-white">
+            🎉 You&apos;ve got <strong>{coupon.percent}% off</strong> your next
+            order — use code{" "}
+            <code className="font-mono font-semibold">{coupon.code}</code> at
+            checkout.
+        </div>
+    );
 }

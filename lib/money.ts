@@ -9,7 +9,7 @@
 
 /** Format an integer cent amount as a US dollar string, e.g. 1299 -> "$12.99". */
 export function formatCents(amountCents: number): string {
-  return `$${(amountCents / 100).toFixed(2)}`;
+    return `$${(amountCents / 100).toFixed(2)}`;
 }
 
 /**
@@ -20,5 +20,5 @@ export function formatCents(amountCents: number): string {
  * silently drift if we used floats for the running total.
  */
 export function percentOff(amountCents: number, percent: number): number {
-  return Math.round((amountCents * percent) / 100);
+    return Math.round((amountCents * percent) / 100);
 }

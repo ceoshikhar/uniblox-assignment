@@ -11,6 +11,6 @@ import { getProducts } from "@/lib/products";
  * the default so the endpoint always reflects the current catalogue.
  */
 export async function GET() {
-  const products = await getProducts();
-  return Response.json({ products });
+    const products = await getProducts();
+    return Response.json({ products });
 }

@@ -111,3 +111,18 @@ reasoning keeps server-rendered pages reading data directly instead of fetching 
 own APIs.
 
 ---
+
+## Decision 6: Admin endpoints are unauthenticated in the demo
+
+**Context:** `/admin` and the admin APIs (`POST /api/discount-code`,
+`GET /api/admin/stats`) expose store-wide data and code generation.
+
+**Choice:** Leave them open in this demo.
+
+**Why:** The assignment's goal is the `/admin` stats screen itself, not an auth system
+(which it doesn't ask for). In production these would be gated behind admin
+authentication/authorization — only signed-in admin users could see or call them — and
+the `/admin` link would be hidden from regular shoppers. That gate is a thin middleware
+check at the route boundary; it doesn't change any of the logic here.
+
+---

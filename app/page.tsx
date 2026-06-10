@@ -12,22 +12,22 @@ import { ProductCard } from "@/components/product-card";
  * doesn't need it.
  */
 export default async function Home() {
-  const products = await getProducts();
+    const products = await getProducts();
 
-  return (
-    <main className="mx-auto max-w-5xl px-6 py-12">
-      <header className="mb-10">
-        <h1 className="text-3xl font-bold tracking-tight">Shop</h1>
-        <p className="text-muted-foreground mt-1">
-          Gear up — every 3rd order unlocks a discount.
-        </p>
-      </header>
+    return (
+        <main className="mx-auto max-w-5xl px-6 py-12">
+            <header className="mb-10">
+                <h1 className="text-3xl font-bold tracking-tight">Shop</h1>
+                <p className="text-muted-foreground mt-1">
+                    Gear up — every 3rd order unlocks a discount.
+                </p>
+            </header>
 
-      <section className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {products.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </section>
-    </main>
-  );
+            <section className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {products.map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                ))}
+            </section>
+        </main>
+    );
 }

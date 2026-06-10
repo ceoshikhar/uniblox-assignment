@@ -12,36 +12,36 @@ import { CART_QTY_MAX, CART_QTY_MIN } from "@/lib/config";
 
 /** A cart line enriched with product details and its computed line total. */
 export interface CartLineView {
-  productId: string;
-  name: string;
-  emoji: string;
-  quantity: number;
-  unitPriceCents: number;
-  /** unitPriceCents * quantity. */
-  lineTotalCents: number;
+    productId: string;
+    name: string;
+    emoji: string;
+    quantity: number;
+    unitPriceCents: number;
+    /** unitPriceCents * quantity. */
+    lineTotalCents: number;
 }
 
 /** A cart enriched with per-line and subtotal amounts — the API/UI read model. */
 export interface CartView {
-  id: string;
-  items: CartLineView[];
-  /** Sum of every line total, before any discount. */
-  subtotalCents: number;
+    id: string;
+    items: CartLineView[];
+    /** Sum of every line total, before any discount. */
+    subtotalCents: number;
 }
 
 /** The outcome of an add-to-cart attempt: either the updated cart or a reason it failed. */
 export type AddToCartResult =
-  | { ok: true; cart: Cart }
-  | { ok: false; error: "unknown_product" | "invalid_quantity" };
+    | { ok: true; cart: Cart }
+    | { ok: false; error: "unknown_product" | "invalid_quantity" };
 
 /** The outcome of setting a line's quantity: the updated cart or a reason it failed. */
 export type SetQuantityResult =
-  | { ok: true; cart: Cart }
-  | { ok: false; error: "invalid_quantity" | "not_in_cart" };
+    | { ok: true; cart: Cart }
+    | { ok: false; error: "invalid_quantity" | "not_in_cart" };
 
 /** Clamp a quantity into the allowed per-line range [CART_QTY_MIN, CART_QTY_MAX]. */
 export function clampQuantity(quantity: number): number {
-  return Math.min(CART_QTY_MAX, Math.max(CART_QTY_MIN, quantity));
+    return Math.min(CART_QTY_MAX, Math.max(CART_QTY_MIN, quantity));
 }
 
 /**
@@ -58,30 +58,30 @@ export function clampQuantity(quantity: number): number {
  * synchronous; the caller supplies the catalogue (see `getProducts`).
  */
 export function addToCart(
-  cart: Cart,
-  productId: string,
-  quantity: number,
-  products: readonly Product[],
+    cart: Cart,
+    productId: string,
+    quantity: number,
+    products: readonly Product[],
 ): AddToCartResult {
-  if (!Number.isInteger(quantity) || quantity < CART_QTY_MIN) {
-    return { ok: false, error: "invalid_quantity" };
-  }
-  if (!products.some((p) => p.id === productId)) {
-    return { ok: false, error: "unknown_product" };
-  }
+    if (!Number.isInteger(quantity) || quantity < CART_QTY_MIN) {
+        return { ok: false, error: "invalid_quantity" };
+    }
+    if (!products.some((p) => p.id === productId)) {
+        return { ok: false, error: "unknown_product" };
+    }
 
-  const existing = cart.items.find((item) => item.productId === productId);
-  const mergedQuantity = clampQuantity((existing?.quantity ?? 0) + quantity);
+    const existing = cart.items.find((item) => item.productId === productId);
+    const mergedQuantity = clampQuantity((existing?.quantity ?? 0) + quantity);
 
-  const items = existing
-    ? cart.items.map((item) =>
-        item.productId === productId
-          ? { ...item, quantity: mergedQuantity }
-          : item,
-      )
-    : [...cart.items, { productId, quantity: mergedQuantity }];
+    const items = existing
+        ? cart.items.map((item) =>
+              item.productId === productId
+                  ? { ...item, quantity: mergedQuantity }
+                  : item,
+          )
+        : [...cart.items, { productId, quantity: mergedQuantity }];
 
-  return { ok: true, cart: { ...cart, items } };
+    return { ok: true, cart: { ...cart, items } };
 }
 
 /**
@@ -94,25 +94,25 @@ export function addToCart(
  * quantity of 0 is intentionally not allowed here — removal is its own operation.
  */
 export function setQuantity(
-  cart: Cart,
-  productId: string,
-  quantity: number,
+    cart: Cart,
+    productId: string,
+    quantity: number,
 ): SetQuantityResult {
-  if (
-    !Number.isInteger(quantity) ||
-    quantity < CART_QTY_MIN ||
-    quantity > CART_QTY_MAX
-  ) {
-    return { ok: false, error: "invalid_quantity" };
-  }
-  if (!cart.items.some((item) => item.productId === productId)) {
-    return { ok: false, error: "not_in_cart" };
-  }
+    if (
+        !Number.isInteger(quantity) ||
+        quantity < CART_QTY_MIN ||
+        quantity > CART_QTY_MAX
+    ) {
+        return { ok: false, error: "invalid_quantity" };
+    }
+    if (!cart.items.some((item) => item.productId === productId)) {
+        return { ok: false, error: "not_in_cart" };
+    }
 
-  const items = cart.items.map((item) =>
-    item.productId === productId ? { ...item, quantity } : item,
-  );
-  return { ok: true, cart: { ...cart, items } };
+    const items = cart.items.map((item) =>
+        item.productId === productId ? { ...item, quantity } : item,
+    );
+    return { ok: true, cart: { ...cart, items } };
 }
 
 /**
@@ -121,15 +121,15 @@ export function setQuantity(
  * than an error, so a double-click or stale UI can't fail.
  */
 export function removeFromCart(cart: Cart, productId: string): Cart {
-  return {
-    ...cart,
-    items: cart.items.filter((item) => item.productId !== productId),
-  };
+    return {
+        ...cart,
+        items: cart.items.filter((item) => item.productId !== productId),
+    };
 }
 
 /** Empty the cart, returning a new cart with no items. */
 export function clearCart(cart: Cart): Cart {
-  return { ...cart, items: [] };
+    return { ...cart, items: [] };
 }
 
 /**
@@ -140,25 +140,28 @@ export function clearCart(cart: Cart): Cart {
  * cart can never produce a price for an item that doesn't exist.
  */
 export function buildCartView(
-  cart: Cart,
-  products: readonly Product[],
+    cart: Cart,
+    products: readonly Product[],
 ): CartView {
-  const byId = new Map(products.map((p) => [p.id, p]));
+    const byId = new Map(products.map((p) => [p.id, p]));
 
-  const items: CartLineView[] = [];
-  for (const line of cart.items) {
-    const product = byId.get(line.productId);
-    if (!product) continue;
-    items.push({
-      productId: product.id,
-      name: product.name,
-      emoji: product.emoji,
-      quantity: line.quantity,
-      unitPriceCents: product.priceCents,
-      lineTotalCents: product.priceCents * line.quantity,
-    });
-  }
+    const items: CartLineView[] = [];
+    for (const line of cart.items) {
+        const product = byId.get(line.productId);
+        if (!product) continue;
+        items.push({
+            productId: product.id,
+            name: product.name,
+            emoji: product.emoji,
+            quantity: line.quantity,
+            unitPriceCents: product.priceCents,
+            lineTotalCents: product.priceCents * line.quantity,
+        });
+    }
 
-  const subtotalCents = items.reduce((sum, item) => sum + item.lineTotalCents, 0);
-  return { id: cart.id, items, subtotalCents };
+    const subtotalCents = items.reduce(
+        (sum, item) => sum + item.lineTotalCents,
+        0,
+    );
+    return { id: cart.id, items, subtotalCents };
 }

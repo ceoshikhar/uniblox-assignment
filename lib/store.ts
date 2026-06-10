@@ -12,30 +12,30 @@ import type { Cart, Coupon, Order, Session } from "@/lib/types";
  *    would NOT share this memory.
  */
 export interface Store {
-  /** Sessions keyed by `userId` (the opaque value in the identity cookie). */
-  sessions: Map<string, Session>;
+    /** Sessions keyed by `userId` (the opaque value in the identity cookie). */
+    sessions: Map<string, Session>;
 
-  /** Carts keyed by `userId` — one cart per shopper/session. */
-  carts: Map<string, Cart>;
+    /** Carts keyed by `userId` — one cart per shopper/session. */
+    carts: Map<string, Cart>;
 
-  /** Every successfully placed order, in creation order. Its length is the order count. */
-  orders: Order[];
+    /** Every successfully placed order, in creation order. Its length is the order count. */
+    orders: Order[];
 
-  /**
-   * Every coupon ever minted. A coupon is bound to a `userId` and carries its
-   * own expiry; multiple may be outstanding at once (no single global slot).
-   * Its lifecycle (active / used / expired) is derived from its fields.
-   */
-  coupons: Coupon[];
+    /**
+     * Every coupon ever minted. A coupon is bound to a `userId` and carries its
+     * own expiry; multiple may be outstanding at once (no single global slot).
+     * Its lifecycle (active / used / expired) is derived from its fields.
+     */
+    coupons: Coupon[];
 }
 
 function createStore(): Store {
-  return {
-    sessions: new Map(),
-    carts: new Map(),
-    orders: [],
-    coupons: [],
-  };
+    return {
+        sessions: new Map(),
+        carts: new Map(),
+        orders: [],
+        coupons: [],
+    };
 }
 
 /**
@@ -53,9 +53,9 @@ globalForStore.__store = store;
  * slate; not called by application code.
  */
 export function resetStore(): void {
-  const fresh = createStore();
-  store.sessions = fresh.sessions;
-  store.carts = fresh.carts;
-  store.orders = fresh.orders;
-  store.coupons = fresh.coupons;
+    const fresh = createStore();
+    store.sessions = fresh.sessions;
+    store.carts = fresh.carts;
+    store.orders = fresh.orders;
+    store.coupons = fresh.coupons;
 }

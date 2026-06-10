@@ -15,21 +15,21 @@ import { store } from "@/lib/store";
  * returns that one instead of minting another.
  */
 export async function POST() {
-  const userId = await getUserId();
-  if (!userId) {
-    return apiError(401, "no_session", "No session — reload the page.");
-  }
-  ensureSession(userId);
+    const userId = await getUserId();
+    if (!userId) {
+        return apiError(401, "no_session", "No session — reload the page.");
+    }
+    ensureSession(userId);
 
-  const now = Date.now();
-  const reward = rewardCouponIfEligible(userId, store.orders.length, now);
-  if (!reward.ok) {
-    return apiError(
-      400,
-      "not_eligible",
-      "No discount available right now — keep shopping.",
-    );
-  }
+    const now = Date.now();
+    const reward = rewardCouponIfEligible(userId, store.orders.length, now);
+    if (!reward.ok) {
+        return apiError(
+            400,
+            "not_eligible",
+            "No discount available right now — keep shopping.",
+        );
+    }
 
-  return Response.json({ coupon: reward.coupon });
+    return Response.json({ coupon: reward.coupon });
 }

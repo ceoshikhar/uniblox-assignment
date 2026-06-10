@@ -104,22 +104,27 @@ real HTTP endpoints while internal calls stay in-process.
 
 ## T6 — Admin stats + dashboard
 
-- [ ] `GET /api/admin/stats` (admin API #2) — items purchased, total revenue, all
-      discount codes, total discount given. Plus order history.
-- [ ] `/admin` UI — dashboard (polling refresh).
-- [ ] Tests: stats aggregation correctness.
+- [x] `GET /api/admin/stats` (admin API #2) — items purchased, gross/net revenue, all
+      discount codes (with status), total discount given, plus order history.
+      (`lib/stats.ts` pure aggregation + `app/api/admin/stats/route.ts`, `connection()`
+      to force request-time.)
+- [x] `/admin` UI — dashboard polling every 3s (`components/admin-dashboard.tsx`),
+      plus an Admin link in the header.
+- [x] Tests: stats aggregation correctness — sums, per-order summaries, coupon-status
+      derivation, minted/redeemed counts, no input mutation. (`lib/stats.test.ts`)
 
 **Decisions to capture:** "live" via polling (SSE noted as future); admin endpoints
 unauthenticated in the demo (one line on how we'd gate them in prod).
 
 ## T7 — Polish & docs
 
-- [ ] `README.md` — setup, run, test, API reference, demo walkthrough (the 3-order
+- [x] `README.md` — setup, run, test, API reference, demo walkthrough (the 3-order
       discount demo: order 1 earns nothing → order 2 earns a code → order 3 redeems it).
-- [ ] `DECISIONS.md` — ensure ≥5 decisions, well-formed.
-- [ ] Consistent API error shape + status codes; comments on the non-obvious bits
-      (eligibility, coupon lifecycle, the await-free critical section).
-- [ ] Final pass / cleanup.
+- [x] `DECISIONS.md` — 6 decisions, well-formed (added admin-auth-skipped).
+- [x] Consistent API error shape (`{ error: { code, message } }` via `lib/http.ts`) +
+      status codes; comments on the non-obvious bits (eligibility, coupon lifecycle,
+      the commit-time critical section, Cache Components clock constraints).
+- [x] Final pass / cleanup.
 
 ---
 

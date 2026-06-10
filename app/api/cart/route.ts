@@ -10,8 +10,8 @@ import { store } from "@/lib/store";
  * the cookie.
  */
 export async function GET() {
-  const cart = await loadCurrentCartView();
-  return Response.json({ cart });
+    const cart = await loadCurrentCartView();
+    return Response.json({ cart });
 }
 
 /**
@@ -22,9 +22,9 @@ export async function GET() {
  * clearing when there is no cart still succeeds with an empty cart.
  */
 export async function DELETE() {
-  const userId = await getUserId();
-  if (userId) store.carts.delete(userId);
-  return Response.json({
-    cart: { id: userId ?? "", items: [], subtotalCents: 0 },
-  });
+    const userId = await getUserId();
+    if (userId) store.carts.delete(userId);
+    return Response.json({
+        cart: { id: userId ?? "", items: [], subtotalCents: 0 },
+    });
 }

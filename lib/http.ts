@@ -5,6 +5,10 @@
  * `{ error: { code, message } }` with an appropriate status. `code` is a stable,
  * machine-readable string the client can branch on; `message` is human-readable.
  */
-export function apiError(status: number, code: string, message: string): Response {
-  return Response.json({ error: { code, message } }, { status });
+export function apiError(
+    status: number,
+    code: string,
+    message: string,
+): Response {
+    return Response.json({ error: { code, message } }, { status });
 }

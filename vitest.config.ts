@@ -6,14 +6,14 @@ import { fileURLToPath } from "node:url";
 const root = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
-  resolve: {
-    // Mirror the `@/*` -> `./*` alias from tsconfig.json so tests can import
-    // domain code the same way the app does (e.g. `@/lib/money`).
-    alias: { "@": root },
-  },
-  test: {
-    // Core logic is pure and framework-agnostic, so a plain Node environment
-    // (no DOM) is all we need.
-    environment: "node",
-  },
+    resolve: {
+        // Mirror the `@/*` -> `./*` alias from tsconfig.json so tests can import
+        // domain code the same way the app does (e.g. `@/lib/money`).
+        alias: { "@": root },
+    },
+    test: {
+        // Core logic is pure and framework-agnostic, so a plain Node environment
+        // (no DOM) is all we need.
+        environment: "node",
+    },
 });

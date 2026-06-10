@@ -8,19 +8,19 @@ import type { Coupon } from "@/lib/types";
 
 /** Human-readable messages for the failure reasons `placeOrder` can return. */
 const PLACE_ERRORS = {
-  empty_cart: { status: 400, message: "Your cart is empty." },
-  invalid_name: {
-    status: 400,
-    message: "A name is required to place the order.",
-  },
+    empty_cart: { status: 400, message: "Your cart is empty." },
+    invalid_name: {
+        status: 400,
+        message: "A name is required to place the order.",
+    },
 } as const;
 
 /** Human-readable messages for why a presented coupon was rejected. */
 const COUPON_ERRORS = {
-  unknown: "That discount code doesn't exist.",
-  not_yours: "That discount code belongs to a different shopper.",
-  used: "That discount code has already been used.",
-  expired: "That discount code has expired.",
+    unknown: "That discount code doesn't exist.",
+    not_yours: "That discount code belongs to a different shopper.",
+    used: "That discount code has already been used.",
+    expired: "That discount code has expired.",
 } as const;
 
 /**
@@ -38,70 +38,82 @@ const COUPON_ERRORS = {
  * runtime commits Nth simply earns it — that's fine.
  */
 export async function POST(request: Request) {
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return apiError(400, "invalid_body", "Request body must be valid JSON.");
-  }
-
-  const { customerName, discountCode } = (body ?? {}) as {
-    customerName?: unknown;
-    discountCode?: unknown;
-  };
-  if (typeof customerName !== "string") {
-    return apiError(400, "invalid_name", "`customerName` (string) is required.");
-  }
-  if (discountCode !== undefined && typeof discountCode !== "string") {
-    return apiError(400, "invalid_body", "`discountCode` must be a string.");
-  }
-
-  const userId = await getUserId();
-  if (!userId) {
-    return apiError(401, "no_session", "No session — reload the page.");
-  }
-  ensureSession(userId);
-
-  const cart = store.carts.get(userId) ?? { id: userId, items: [] };
-  const products = await getProducts();
-  const now = Date.now();
-
-  // Validate the coupon (if any) before placing, so we never half-apply a bad
-  // code. `validateCoupon` returns the live store object, so we keep the
-  // reference and stamp it used once the order is committed.
-  let redeemedCoupon: Coupon | null = null;
-  if (discountCode) {
-    const check = validateCoupon(userId, discountCode, now);
-    if (!check.ok) {
-      return apiError(400, check.reason, COUPON_ERRORS[check.reason]);
+    let body: unknown;
+    try {
+        body = await request.json();
+    } catch {
+        return apiError(
+            400,
+            "invalid_body",
+            "Request body must be valid JSON.",
+        );
     }
-    redeemedCoupon = check.coupon;
-  }
 
-  const result = placeOrder(cart, products, {
-    customerName,
-    userId,
-    orderId: crypto.randomUUID(),
-    now,
-    discount: redeemedCoupon
-      ? { code: redeemedCoupon.code, percent: redeemedCoupon.percent }
-      : null,
-  });
-  if (!result.ok) {
-    const { status, message } = PLACE_ERRORS[result.error];
-    return apiError(status, result.error, message);
-  }
+    const { customerName, discountCode } = (body ?? {}) as {
+        customerName?: unknown;
+        discountCode?: unknown;
+    };
+    if (typeof customerName !== "string") {
+        return apiError(
+            400,
+            "invalid_name",
+            "`customerName` (string) is required.",
+        );
+    }
+    if (discountCode !== undefined && typeof discountCode !== "string") {
+        return apiError(
+            400,
+            "invalid_body",
+            "`discountCode` must be a string.",
+        );
+    }
 
-  store.orders.push(result.order);
-  store.carts.delete(userId); // order placed → empty the cart
-  if (redeemedCoupon) redeemedCoupon.usedAt = now; // burn the redeemed coupon
-  setSessionName(userId, result.order.customerName); // pre-fill next checkout
+    const userId = await getUserId();
+    if (!userId) {
+        return apiError(401, "no_session", "No session — reload the page.");
+    }
+    ensureSession(userId);
 
-  const position = store.orders.length;
-  const reward = rewardCouponIfEligible(userId, position, now);
+    const cart = store.carts.get(userId) ?? { id: userId, items: [] };
+    const products = await getProducts();
+    const now = Date.now();
 
-  return Response.json({
-    order: result.order,
-    coupon: reward.ok ? reward.coupon : null,
-  });
+    // Validate the coupon (if any) before placing, so we never half-apply a bad
+    // code. `validateCoupon` returns the live store object, so we keep the
+    // reference and stamp it used once the order is committed.
+    let redeemedCoupon: Coupon | null = null;
+    if (discountCode) {
+        const check = validateCoupon(userId, discountCode, now);
+        if (!check.ok) {
+            return apiError(400, check.reason, COUPON_ERRORS[check.reason]);
+        }
+        redeemedCoupon = check.coupon;
+    }
+
+    const result = placeOrder(cart, products, {
+        customerName,
+        userId,
+        orderId: crypto.randomUUID(),
+        now,
+        discount: redeemedCoupon
+            ? { code: redeemedCoupon.code, percent: redeemedCoupon.percent }
+            : null,
+    });
+    if (!result.ok) {
+        const { status, message } = PLACE_ERRORS[result.error];
+        return apiError(status, result.error, message);
+    }
+
+    store.orders.push(result.order);
+    store.carts.delete(userId); // order placed → empty the cart
+    if (redeemedCoupon) redeemedCoupon.usedAt = now; // burn the redeemed coupon
+    setSessionName(userId, result.order.customerName); // pre-fill next checkout
+
+    const position = store.orders.length;
+    const reward = rewardCouponIfEligible(userId, position, now);
+
+    return Response.json({
+        order: result.order,
+        coupon: reward.ok ? reward.coupon : null,
+    });
 }

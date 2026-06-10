@@ -12,6 +12,6 @@ import { connection } from "next/server";
  * `Date.now()` directly.)
  */
 export async function getNow(): Promise<number> {
-  await connection();
-  return Date.now();
+    await connection();
+    return Date.now();
 }

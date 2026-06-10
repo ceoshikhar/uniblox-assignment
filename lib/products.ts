@@ -14,32 +14,33 @@ import type { Product } from "@/lib/types";
  * swap stays invisible to the API route and the UI.
  */
 const PRODUCTS: readonly Product[] = [
-  {
-    id: "mouse",
-    name: "Pro Gaming Mouse",
-    priceCents: 5000,
-    description: "Lightweight 26K-DPI wireless mouse with 70-hour battery.",
-    emoji: "🖱️",
-  },
-  {
-    id: "keyboard",
-    name: "Mechanical Keyboard",
-    priceCents: 9000,
-    description: "Hot-swappable TKL board with linear switches and PBT keycaps.",
-    emoji: "⌨️",
-  },
-  {
-    id: "monitor",
-    name: "27\" 144Hz Monitor",
-    priceCents: 25000,
-    description: "QHD IPS gaming monitor, 1ms response, FreeSync + G-Sync.",
-    emoji: "🖥️",
-  },
+    {
+        id: "mouse",
+        name: "Pro Gaming Mouse",
+        priceCents: 5000,
+        description: "Lightweight 26K-DPI wireless mouse with 70-hour battery.",
+        emoji: "🖱️",
+    },
+    {
+        id: "keyboard",
+        name: "Mechanical Keyboard",
+        priceCents: 9000,
+        description:
+            "Hot-swappable TKL board with linear switches and PBT keycaps.",
+        emoji: "⌨️",
+    },
+    {
+        id: "monitor",
+        name: '27" 144Hz Monitor',
+        priceCents: 25000,
+        description: "QHD IPS gaming monitor, 1ms response, FreeSync + G-Sync.",
+        emoji: "🖥️",
+    },
 ];
 
 /** Return the full catalogue. */
 export async function getProducts(): Promise<readonly Product[]> {
-  return PRODUCTS;
+    return PRODUCTS;
 }
 
 /**
@@ -48,5 +49,5 @@ export async function getProducts(): Promise<readonly Product[]> {
  * rather than trusting client input.
  */
 export async function getProduct(id: string): Promise<Product | undefined> {
-  return PRODUCTS.find((p) => p.id === id);
+    return PRODUCTS.find((p) => p.id === id);
 }
