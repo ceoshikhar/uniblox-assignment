@@ -32,12 +32,12 @@ single-process caveat; Vitest; logic decoupled from Next for testability.
 
 ## T2 — Products
 
-- [ ] Static catalog: 3 gaming peripherals — **mouse, keyboard, monitor** (id, name,
-      priceCents, description, image/emoji).
-- [ ] `GET /api/products`.
-- [ ] Home `/` renders a grid of product cards.
-
-**Decisions to capture:** static in-memory catalog (no product CRUD — out of scope).
+- [x] Static catalog: 3 gaming peripherals — **mouse, keyboard, monitor** (id, name,
+      priceCents, description, image/emoji). (`lib/products.ts`)
+- [x] `GET /api/products`.
+- [x] Home `/` renders a grid of product cards.
+- [x] shadcn set up (manual): `lib/utils.ts` (`cn`), `components.json`, vendored
+      `Card` + `Button`.
 
 ## T3 — Cart
 
