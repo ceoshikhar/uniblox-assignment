@@ -1,46 +1,41 @@
 import { cookies } from "next/headers";
 
+import { USER_COOKIE } from "@/lib/config";
+import { store } from "@/lib/store";
+
 /**
- * Cart identity via an HTTP cookie.
+ * Shopper identity — a single opaque `userId` cookie, no auth.
  *
- * A shopper is identified only by an opaque `cartId` stored in a cookie — there
- * is no login. The customer's *name* is captured later, at checkout; until then
- * the cookie is all the identity we need to keep a cart attached to a browser.
- *
- * This module is the only place that touches the cookie, so the route handlers
- * stay out of cookie mechanics. It is a thin adapter over Next's async
- * `cookies()` and is intentionally not unit-tested (it has no logic of its own).
+ * The cookie is *minted* in `proxy.ts` on the first visit (a Server Component
+ * can't set cookies, so it has to happen before the request reaches the app).
+ * By the time any of this runs, the cookie already exists, so the server side
+ * only ever *reads* it here. The customer's name is captured later, at checkout.
  */
 
-export const CART_COOKIE = "cartId";
-
-/** Cookie lifetime: 7 days. Long enough to survive a return visit during the demo. */
-const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
-
-/** Read the current cart id, or `undefined` if this browser has no cart yet. */
-export async function getCartId(): Promise<string | undefined> {
-  const store = await cookies();
-  return store.get(CART_COOKIE)?.value;
+/** Read the current `userId`, or `undefined` if the request carries no cookie. */
+export async function getUserId(): Promise<string | undefined> {
+  const jar = await cookies();
+  return jar.get(USER_COOKIE)?.value;
 }
 
 /**
- * Return the cart id, minting and setting one if this is the browser's first
- * cart interaction. Must be called from a Route Handler (or Server Function),
- * since it may write a `Set-Cookie` header.
- *
- * The cookie is `httpOnly` (no client JS needs it) and `sameSite=lax`.
+ * Record a server-side session for this user the first time we see them. This is
+ * the "store the cookie on the backend" half of identity: the cookie is the
+ * token, this map is the server's record of it. Idempotent.
  */
-export async function getOrCreateCartId(): Promise<string> {
-  const existing = await getCartId();
-  if (existing) return existing;
+export function ensureSession(userId: string): void {
+  if (!store.sessions.has(userId)) {
+    store.sessions.set(userId, { userId, createdAt: Date.now() });
+  }
+}
 
-  const id = crypto.randomUUID();
-  const store = await cookies();
-  store.set(CART_COOKIE, id, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: COOKIE_MAX_AGE_SECONDS,
-  });
-  return id;
+/** Remember the name this user checked out with, to pre-fill their next checkout. */
+export function setSessionName(userId: string, name: string): void {
+  const session = store.sessions.get(userId);
+  if (session) session.name = name;
+}
+
+/** The name saved from this user's last order, if any. */
+export function getSavedName(userId: string): string | undefined {
+  return store.sessions.get(userId)?.name;
 }

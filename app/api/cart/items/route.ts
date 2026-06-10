@@ -1,7 +1,7 @@
 import { addToCart, buildCartView } from "@/lib/cart";
 import { apiError } from "@/lib/http";
 import { getProducts } from "@/lib/products";
-import { getOrCreateCartId } from "@/lib/session";
+import { ensureSession, getUserId } from "@/lib/session";
 import { store } from "@/lib/store";
 
 /** Human-readable messages for the failure reasons `addToCart` can return. */
@@ -17,9 +17,10 @@ const ADD_ERRORS = {
  * POST /api/cart/items — add a product to the cart.
  *
  * Body: `{ productId: string, quantity?: number }` (quantity defaults to 1).
- * Establishes the cart cookie on first use, merges into any existing line, and
- * returns the updated cart read model. The business rules (merge, clamp,
- * validation) live in `addToCart`; this handler just adapts HTTP <-> store.
+ * Merges into any existing line and returns the updated cart read model. The
+ * business rules (merge, clamp, validation) live in `addToCart`; this handler
+ * just adapts HTTP <-> store. Identity (`userId`) is minted by the proxy on
+ * first visit, so this only reads it.
  */
 export async function POST(request: Request) {
   let body: unknown;
@@ -42,8 +43,13 @@ export async function POST(request: Request) {
     return apiError(400, "invalid_quantity", "`quantity` must be a number.");
   }
 
-  const cartId = await getOrCreateCartId();
-  const cart = store.carts.get(cartId) ?? { id: cartId, items: [] };
+  const userId = await getUserId();
+  if (!userId) {
+    return apiError(401, "no_session", "No session — reload the page.");
+  }
+  ensureSession(userId);
+
+  const cart = store.carts.get(userId) ?? { id: userId, items: [] };
   const products = await getProducts();
 
   const result = addToCart(cart, productId, qty, products);
@@ -52,6 +58,6 @@ export async function POST(request: Request) {
     return apiError(status, result.error, message);
   }
 
-  store.carts.set(cartId, result.cart);
+  store.carts.set(userId, result.cart);
   return Response.json({ cart: buildCartView(result.cart, products) });
 }

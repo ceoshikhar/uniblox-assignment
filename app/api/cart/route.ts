@@ -1,5 +1,5 @@
 import { loadCurrentCartView } from "@/lib/cart-server";
-import { getCartId } from "@/lib/session";
+import { getUserId } from "@/lib/session";
 import { store } from "@/lib/store";
 
 /**
@@ -17,14 +17,14 @@ export async function GET() {
 /**
  * DELETE /api/cart — clear the cart (remove every line).
  *
- * Implemented by dropping the cart from the store; the cookie stays, so the next
- * add simply starts a fresh cart under the same id. Idempotent: clearing when
- * there is no cart still succeeds with an empty cart.
+ * Implemented by dropping the cart from the store; the user's identity stays, so
+ * the next add simply starts a fresh cart under the same `userId`. Idempotent:
+ * clearing when there is no cart still succeeds with an empty cart.
  */
 export async function DELETE() {
-  const cartId = await getCartId();
-  if (cartId) store.carts.delete(cartId);
+  const userId = await getUserId();
+  if (userId) store.carts.delete(userId);
   return Response.json({
-    cart: { id: cartId ?? "", items: [], subtotalCents: 0 },
+    cart: { id: userId ?? "", items: [], subtotalCents: 0 },
   });
 }

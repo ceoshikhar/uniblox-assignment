@@ -24,10 +24,23 @@ export interface CartItem {
   quantity: number;
 }
 
-/** A shopper's cart, identified by `id` (also stored in a browser cookie). */
+/** A shopper's cart. `id` is the owning `userId` (one cart per user/session). */
 export interface Cart {
   id: string;
   items: CartItem[];
+}
+
+/**
+ * A server-side session, keyed by the opaque `userId` cookie minted on first
+ * visit. There is no auth — this is the only notion of "who" a shopper is, and
+ * it's what a coupon is bound to.
+ */
+export interface Session {
+  userId: string;
+  /** Epoch milliseconds the session (first visit we recorded) was created. */
+  createdAt: number;
+  /** The name from this user's most recent order, used to pre-fill checkout. */
+  name?: string;
 }
 
 /**
@@ -44,8 +57,8 @@ export interface Coupon {
   code: string;
   /** Discount size copied from config at mint time, so historical coupons keep their value. */
   percent: number;
-  /** The cart/session this coupon was minted for; only this session may redeem it. */
-  cartId: string;
+  /** The `userId` this coupon was minted for; only that user may redeem it. */
+  userId: string;
   /** Epoch milliseconds when the coupon was created. */
   createdAt: number;
   /** Epoch milliseconds when the coupon expires (createdAt + COUPON_TTL_MS). */
@@ -70,6 +83,8 @@ export interface OrderItem {
 /** A successfully placed (paid) order. */
 export interface Order {
   id: string;
+  /** The `userId` that placed it — used to scope order history and confirmation. */
+  userId: string;
   customerName: string;
   items: OrderItem[];
   /** Sum of line totals before any discount. */

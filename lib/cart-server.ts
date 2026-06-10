@@ -1,6 +1,6 @@
 import { buildCartView, type CartView } from "@/lib/cart";
 import { getProducts } from "@/lib/products";
-import { getCartId } from "@/lib/session";
+import { getUserId } from "@/lib/session";
 import { store } from "@/lib/store";
 
 /**
@@ -8,17 +8,18 @@ import { store } from "@/lib/store";
  *
  * This is the server-side orchestration shared by everything that needs to
  * *show* the cart — the header badge, the `/cart` page, and `GET /api/cart` —
- * so the "read cookie → look up store → build view" sequence lives in one place.
+ * so the "read userId → look up store → build view" sequence lives in one place.
  *
- * It is a read: no cookie is minted here. A browser with no cart yet gets an
- * empty view (id `""`). It is implicitly server-only — it imports `next/headers`
- * (via `getCartId`), which errors if ever pulled into a client bundle.
+ * It is a pure read: no clock, no mutation. (Sessions are recorded at the
+ * request-time write points — the cart/checkout route handlers — not during a
+ * Server Component render.) A browser with no `userId` yet gets an empty view
+ * (id `""`). It is implicitly server-only — it imports `next/headers`.
  */
 export async function loadCurrentCartView(): Promise<CartView> {
-  const cartId = await getCartId();
-  if (!cartId) return { id: "", items: [], subtotalCents: 0 };
+  const userId = await getUserId();
+  if (!userId) return { id: "", items: [], subtotalCents: 0 };
 
-  const cart = store.carts.get(cartId) ?? { id: cartId, items: [] };
+  const cart = store.carts.get(userId) ?? { id: userId, items: [] };
   const products = await getProducts();
   return buildCartView(cart, products);
 }

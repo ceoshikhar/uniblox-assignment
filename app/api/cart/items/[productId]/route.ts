@@ -1,7 +1,7 @@
 import { buildCartView, removeFromCart, setQuantity } from "@/lib/cart";
 import { apiError } from "@/lib/http";
 import { getProducts } from "@/lib/products";
-import { getCartId } from "@/lib/session";
+import { getUserId } from "@/lib/session";
 import { store } from "@/lib/store";
 
 /** Human-readable messages for the failure reasons `setQuantity` can return. */
@@ -68,9 +68,9 @@ export async function DELETE(_request: Request, { params }: Context) {
   return Response.json({ cart: buildCartView(updated, products) });
 }
 
-/** Load the current browser's stored cart for an edit, or `null` if none exists. */
+/** Load the current user's stored cart for an edit, or `null` if none exists. */
 async function loadCartForEdit() {
-  const cartId = await getCartId();
-  if (!cartId) return null;
-  return store.carts.get(cartId) ?? null;
+  const userId = await getUserId();
+  if (!userId) return null;
+  return store.carts.get(userId) ?? null;
 }

@@ -1,4 +1,4 @@
-import type { Cart, Coupon, Order } from "@/lib/types";
+import type { Cart, Coupon, Order, Session } from "@/lib/types";
 
 /**
  * The entire application state lives here, in memory. There is no database —
@@ -12,28 +12,28 @@ import type { Cart, Coupon, Order } from "@/lib/types";
  *    would NOT share this memory.
  */
 export interface Store {
-  /** Carts keyed by cartId (the value held in the browser's cart cookie). */
+  /** Sessions keyed by `userId` (the opaque value in the identity cookie). */
+  sessions: Map<string, Session>;
+
+  /** Carts keyed by `userId` — one cart per shopper/session. */
   carts: Map<string, Cart>;
 
   /** Every successfully placed order, in creation order. Its length is the order count. */
   orders: Order[];
 
   /**
-   * The single coupon "slot". At most one coupon may be outstanding at a time;
-   * this is what serialises coupon issuance so we never hand out two Nth-order
-   * discounts at once. `null` means the slot is free.
+   * Every coupon ever minted. A coupon is bound to a `userId` and carries its
+   * own expiry; multiple may be outstanding at once (no single global slot).
+   * Its lifecycle (active / used / expired) is derived from its fields.
    */
-  activeCoupon: Coupon | null;
-
-  /** History of every coupon ever minted — used by the admin stats screen. */
   coupons: Coupon[];
 }
 
 function createStore(): Store {
   return {
+    sessions: new Map(),
     carts: new Map(),
     orders: [],
-    activeCoupon: null,
     coupons: [],
   };
 }
@@ -54,8 +54,8 @@ globalForStore.__store = store;
  */
 export function resetStore(): void {
   const fresh = createStore();
+  store.sessions = fresh.sessions;
   store.carts = fresh.carts;
   store.orders = fresh.orders;
-  store.activeCoupon = fresh.activeCoupon;
   store.coupons = fresh.coupons;
 }

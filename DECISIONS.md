@@ -15,8 +15,8 @@ assignment permits no database.
 - Option A: An embedded/external database (SQLite, Postgres) with schema + migrations.
 - Option B: One in-memory module holding plain JS collections, shared by every request.
 
-**Choice:** Option B — a single `store` object (`lib/store.ts`) with `carts`,
-`orders`, an `activeCoupon` slot, and a `coupons` history.
+**Choice:** Option B — a single `store` object (`lib/store.ts`) with `sessions`,
+`carts`, `orders`, and a `coupons` history.
 
 **Why:** Keeps the focus on the cart/discount logic being evaluated, not setup.
 Accepted trade-offs: state is lost on restart, and it assumes one long-lived
@@ -26,25 +26,7 @@ behind one module, so swapping in a real DB later stays localized.
 
 ---
 
-## Decision 2: Represent money as integer cents
-
-**Context:** Subtotals, percentage discounts, and revenue must be exact, and
-percentages produce fractional cents (10% of $9.99 = $0.999).
-
-**Options Considered:**
-
-- Option A: Floating-point dollars (e.g. `12.99`).
-- Option B: Integer cents (e.g. `1299`), formatted to dollars only at the display edge.
-
-**Choice:** Option B — integer cents everywhere.
-
-**Why:** Float dollars accumulate rounding errors (`0.1 + 0.2 !== 0.3`).
-Integers are exact and need no decimal library. Rounding lives in one place —
-`percentOff`, to the nearest cent — pinned by a test (10% of 999¢ = 100¢).
-
----
-
-## Decision 3: Server-rendered cart; client refreshes instead of holding state
+## Decision 2: Server-rendered cart; client refreshes instead of holding state
 
 **Context:** The cart is shown in several places (header badge, /cart) and
 mutated from the browser. Where should cart state live?
@@ -65,7 +47,7 @@ is a server round-trip per change, which is negligible here and buys correctness
 
 ---
 
-## Decision 4: Identity via a first-visit `userId` cookie + server-side session
+## Decision 3: Identity via a first-visit `userId` cookie + server-side session
 
 **Context:** A discount is earned on one order and redeemed on a *later* one, so we
 must recognise the same shopper across requests — but the assignment has no login.
@@ -85,7 +67,7 @@ production replacement, out of scope here.
 
 ---
 
-## Decision 5: Discounts are earned for a later order, not applied to the nth order
+## Decision 4: Discounts are earned for a later order, not applied to the nth order
 
 **Context:** "Every nth order gets a coupon code for x% discount; codes can be applied
 at checkout." This fixes neither *when* the code appears nor *whether the customer
@@ -107,7 +89,7 @@ the intended loyalty mechanic.
 
 ---
 
-## Decision 6: The four named operations are HTTP endpoints; internal calls stay in-process
+## Decision 5: The four named operations are HTTP endpoints; internal calls stay in-process
 
 **Context:** The deliverable is "implement APIs," and the assignment names four:
 add-to-cart, checkout, generate-discount (admin), and stats (admin). Next.js could
