@@ -1,7 +1,9 @@
 import type { Product } from "@/lib/types";
 import { formatCents } from "@/lib/money";
+import { AddToCart } from "@/components/add-to-cart";
 import {
   Card,
+  CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
@@ -11,10 +13,8 @@ import {
 /**
  * A single catalogue product, rendered as a card.
  *
- * Purely presentational and server-rendered: it takes a `Product` and shows the
- * emoji, name, description, and formatted price. The "add to cart" action is
- * deliberately not here yet — that interaction arrives in the cart ticket, when
- * it can actually do something.
+ * Server-rendered shell (emoji, name, description, price); the interactive
+ * add-to-cart control is the only client island, isolated in `<AddToCart>`.
  */
 export function ProductCard({ product }: { product: Product }) {
   return (
@@ -26,10 +26,13 @@ export function ProductCard({ product }: { product: Product }) {
         <CardTitle>{product.name}</CardTitle>
         <CardDescription>{product.description}</CardDescription>
       </CardHeader>
-      <CardFooter className="mt-auto">
+      <CardContent className="mt-auto">
         <span className="text-2xl font-semibold tabular-nums">
           {formatCents(product.priceCents)}
         </span>
+      </CardContent>
+      <CardFooter>
+        <AddToCart productId={product.id} />
       </CardFooter>
     </Card>
   );

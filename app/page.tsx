@@ -17,9 +17,9 @@ export default async function Home() {
   return (
     <main className="mx-auto max-w-5xl px-6 py-12">
       <header className="mb-10">
-        <h1 className="text-3xl font-bold tracking-tight">Peripherals Store</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Shop</h1>
         <p className="text-muted-foreground mt-1">
-          Gear up. Every 3rd order unlocks a discount.
+          Gear up — every 3rd order unlocks a discount.
         </p>
       </header>
 

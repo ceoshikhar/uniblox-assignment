@@ -41,13 +41,18 @@ single-process caveat; Vitest; logic decoupled from Next for testability.
 
 ## T3 — Cart
 
-- [ ] `cartId` cookie established on first cart interaction.
-- [ ] `POST /api/cart/items` — add product with qty (**clamp 1–10**), merges into
+- [x] `cartId` cookie established on first cart interaction (`POST`, not `GET`).
+      (`lib/session.ts`)
+- [x] `POST /api/cart/items` — add product with qty (**clamp 1–10**), merges into
       existing line.
-- [ ] `GET /api/cart` — current cart + computed subtotal.
-- [ ] (maybe) update qty / remove line.
-- [ ] Cart UI — drawer or page, qty selector (max 10), subtotal.
-- [ ] Tests: add new line, merge qty, clamp at 10, unknown product rejected.
+- [x] `GET /api/cart` — current cart + computed subtotal.
+- [x] Update qty / remove line / clear cart — `PATCH`/`DELETE /api/cart/items/:id`
+      (set qty, remove) + `DELETE /api/cart` (clear).
+- [x] Cart UI — `/cart` page + header badge, qty selector (max 10), per-line qty
+      stepper + remove, clear-cart, subtotal.
+- [x] Tests: add new line, merge qty, clamp at 10, unknown product rejected,
+      set-qty (reject out-of-range/not-in-cart), remove (idempotent), clear,
+      no-mutation, subtotal/view math. (`lib/cart.test.ts`)
 
 **Decisions to capture:** cart identity via cookie (name comes later at checkout);
 qty cap = 10.

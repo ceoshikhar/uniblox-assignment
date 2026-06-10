@@ -9,6 +9,12 @@
 /** A discount becomes available on every Nth order (the 3rd, 6th, 9th, ...). */
 export const NTH_ORDER = 3;
 
+/** Minimum quantity for a single cart line. */
+export const CART_QTY_MIN = 1;
+
+/** Maximum quantity for a single cart line. Adds that would exceed it are clamped. */
+export const CART_QTY_MAX = 10;
+
 /** Size of the discount, as a whole-number percentage off the order subtotal. */
 export const DISCOUNT_PERCENT = 10;
 
