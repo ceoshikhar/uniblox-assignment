@@ -44,10 +44,10 @@ export interface Session {
 }
 
 /**
- * A discount coupon.
- *
- * At most one coupon is "active" (outstanding) at any time — see `store.ts`.
- * A coupon's lifecycle state is *derived* from these fields rather than stored:
+ * A discount coupon, bound to the user it was minted for. Coupons accumulate in
+ * the store's ledger; a user holds at most one *active* coupon at a time (the
+ * mint step is idempotent — see `rewardCouponIfEligible`). Lifecycle state is
+ * *derived* from these fields rather than stored:
  *  - used    -> `usedAt` is set
  *  - expired -> now is past `expiresAt` (and it was never used)
  *  - active  -> otherwise

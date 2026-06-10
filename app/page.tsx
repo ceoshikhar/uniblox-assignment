@@ -19,7 +19,8 @@ export default async function Home() {
             <header className="mb-10">
                 <h1 className="text-3xl font-bold tracking-tight">Shop</h1>
                 <p className="text-muted-foreground mt-1">
-                    Gear up — every 3rd order unlocks a discount.
+                    Gear up — every 2nd order earns a discount code for your
+                    next one.
                 </p>
             </header>
 

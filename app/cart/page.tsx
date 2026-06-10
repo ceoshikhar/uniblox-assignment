@@ -10,10 +10,9 @@ import { ClearCartButton } from "@/components/clear-cart-button";
  * Cart page (Server Component).
  *
  * Reads the current cart on the server and renders its lines + subtotal. There
- * is no client-side cart state: add-to-cart on the storefront calls
- * `router.refresh()`, which re-renders this page (and the header) from the
- * server. Quantities here are read-only for now — line editing/removal is a
- * later enhancement; the storefront's quantity selector covers picking amounts.
+ * is no client-side cart state: each line edit (`CartRow`) and clear calls the
+ * cart API then `router.refresh()`, which re-renders this page and the header
+ * badge from the server.
  */
 export default async function CartPage() {
     const cart = await loadCurrentCartView();
@@ -58,7 +57,6 @@ export default async function CartPage() {
                 <Button asChild variant="outline">
                     <Link href="/">Continue shopping</Link>
                 </Button>
-                {/* Checkout flow is built in the next ticket (T4). */}
                 <Button asChild>
                     <Link href="/checkout">Checkout</Link>
                 </Button>
