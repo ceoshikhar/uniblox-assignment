@@ -5,7 +5,30 @@ had a real fork in the road; this is what I picked and why.
 
 ---
 
-## Decision 1: In-memory store as the single source of truth
+## Decision 1: One Next.js app for both the API and the frontend
+
+**Context:** The brief requires backend APIs and says a frontend is "a plus." I
+wanted to ship both — a real storefront makes the discount flow legible — without
+running two projects, and the job post notes the team primarily works in
+TypeScript/Node.
+
+**Options Considered:**
+
+- Option A: A Node.js + Express API and a separate Vite + React frontend — two apps, two dev servers, CORS, and a request/response contract kept in sync by hand.
+- Option B: A single Next.js app (App Router) serving the HTTP API via route handlers and the React UI via server/client components.
+
+**Choice:** Option B — Next.js, TypeScript end to end.
+
+**Why:** One codebase, one set of types, no CORS — route handlers give the
+explicit HTTP API the brief asks for while server components render the UI. The
+Express + Vite split would have meant two servers and a hand-synced contract for
+no real gain at this size. The cost is Next's opinionated render model (e.g.
+cookies and the clock aren't available mid-render — hence `proxy.ts` and
+`connection()`), but it's the kind of stack the production app would actually use.
+
+---
+
+## Decision 2: In-memory store as the single source of truth
 
 **Context:** Carts, orders, and coupons have to survive across requests, and the
 brief explicitly allows skipping a database.
@@ -22,12 +45,11 @@ brief explicitly allows skipping a database.
 discount logic that's actually being evaluated. The cost is honest: state resets
 on restart, and it relies on one long-lived process (`next start` shares the
 instance — a serverless deployment with many workers would not). The instance
-lives on `globalThis` so dev hot-reloads don't wipe it. Everything sits behind
-one module, so dropping in a real DB later is a localized change.
+lives on `globalThis` so dev hot-reloads don't wipe it.
 
 ---
 
-## Decision 2: The server store is the only cart state; the client just refreshes
+## Decision 3: The server store is the only cart state; the client just refreshes
 
 **Context:** The cart shows up in a few places (header badge, `/cart`) and is
 mutated from the browser. That state has to live somewhere.
@@ -47,7 +69,7 @@ correctness.
 
 ---
 
-## Decision 3: Identity via a first-visit `userId` cookie + server-side session
+## Decision 4: Identity via a first-visit `userId` cookie + server-side session
 
 **Context:** A discount is earned on one order and redeemed on a *later* one, so
 the store has to recognize the same shopper across requests — but there's no login.
@@ -67,7 +89,7 @@ link. Real auth is the production replacement — out of scope here.
 
 ---
 
-## Decision 4: Discounts are earned for a *later* order, not applied to the nth one
+## Decision 5: Discounts are earned for a *later* order, not applied to the nth one
 
 **Context:** "Every nth order gets a coupon code for x% discount; codes can be
 applied at checkout." That pins down neither *when* the code appears nor *whether
@@ -91,7 +113,7 @@ work anyway.
 
 ---
 
-## Decision 5: The four named operations are HTTP endpoints; internal calls stay in-process
+## Decision 6: The four named operations are HTTP endpoints; internal calls stay in-process
 
 **Context:** The deliverable is "implement APIs," and the brief names four:
 add-to-cart, checkout, generate-discount (admin), and stats (admin). In Next.js I
@@ -115,7 +137,7 @@ pages: server components read data directly instead of fetching their own APIs.
 
 ---
 
-## Decision 6: Admin endpoints are unauthenticated in the demo
+## Decision 7: Admin endpoints are unauthenticated in the demo
 
 **Context:** `/admin` and the admin APIs (`POST /api/discount-code`,
 `GET /api/admin/stats`) expose store-wide data and can mint codes.

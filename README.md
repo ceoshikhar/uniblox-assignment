@@ -31,7 +31,7 @@ npm run dev        # http://localhost:3000
 ```
 
 For a production-like run (the in-memory store assumes a single long-lived
-process — see Decision 1):
+process — see Decision 2):
 
 ```bash
 npm run build
@@ -61,7 +61,7 @@ Nth order **mints a code bound to that shopper**, redeemable on a **later**
 checkout within a validity window — the way a food-delivery app gives you a code
 for your *next* order. This makes "validate the code at checkout" meaningful: a
 presented code can genuinely be wrong (unknown / not yours / used / expired). See
-[Decision 4](./DECISIONS.md).
+[Decision 5](./DECISIONS.md).
 
 The knobs live in [`lib/config.ts`](./lib/config.ts): `NTH_ORDER = 2`,
 `DISCOUNT_PERCENT = 10`, `COUPON_TTL_MS = 72h`.
@@ -80,7 +80,7 @@ code's status update live (it polls every 3s).
 
 > Identity is an opaque `userId` cookie minted on first visit (no login) and held
 > in a server-side session; cart, orders, and coupons all key off it. See
-> [Decision 3](./DECISIONS.md).
+> [Decision 4](./DECISIONS.md).
 
 ---
 
@@ -90,7 +90,7 @@ All money is integer **cents**. Errors share one shape:
 `{ "error": { "code": string, "message": string } }`.
 
 The assignment names **four** operations; those are real HTTP endpoints
-(see [Decision 5](./DECISIONS.md)). The rest support the cart UI.
+(see [Decision 6](./DECISIONS.md)). The rest support the cart UI.
 
 ### Named operations
 
@@ -136,7 +136,7 @@ ledger (each with `active` / `used` / `expired` status), and the order history.
 | `DELETE /api/cart/items/:productId` | Remove a line |
 | `DELETE /api/cart` | Empty the cart |
 
-> Admin endpoints are unauthenticated in this demo — see [Decision 6](./DECISIONS.md)
+> Admin endpoints are unauthenticated in this demo — see [Decision 7](./DECISIONS.md)
 > for how they'd be gated in production.
 
 ---
@@ -157,7 +157,7 @@ lib/
   cart.ts checkout.ts   Pure cart/checkout logic  (+ .test.ts)
   discount.ts coupons.ts  Discount rules + minting (+ .test.ts)
   stats.ts              Admin aggregation        (+ .test.ts)
-  money.ts              Integer-cent helpers     (+ .test.ts)
+  money.ts              Price formatting + percentage math (+ .test.ts)
   *-api.ts              Thin browser-side fetch clients
 components/             UI components (server + client)
 proxy.ts                Mints the userId identity cookie on first visit
